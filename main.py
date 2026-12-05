@@ -1,40 +1,66 @@
-"""Dec 5, 2026 world news in one image (make.fun news-image-20261205).
+#!/usr/bin/env python3
+"""Emit the Dec 5 2026 front page for the make.fun news-image bounty.
 
-The program copies the image baked into this repository to the output
-directory as entry.png. It uses only the Python standard library, makes
-no network calls, and writes the same bytes on every run.
+Checks that entry.png sitting next to this script is a real PNG, then
+copies it to the output directory (MAKEFUN_OUTPUT_DIR, or /output when
+unset) as entry.png. Refuses anything over the 1 MiB entry limit.
+Standard library only; run with Python 3.13.
 """
 
 import os
 import shutil
 import sys
-from pathlib import Path
 
-IMAGE_NAME = "entry.png"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_BYTES = 1_048_576
+SOURCE_NAME = "entry.png"
 
 
-PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+def locate_source():
+    """Return the path of the PNG bundled with this script."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(here, SOURCE_NAME)
 
 
-def main() -> int:
-    here = Path(__file__).resolve().parent
-    source = here / IMAGE_NAME
-    with open(source, "rb") as fh:
-        if fh.read(len(PNG_MAGIC)) != PNG_MAGIC:
-            print(f"{IMAGE_NAME} is not a PNG file", file=sys.stderr)
-            return 1
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    target = out_dir / IMAGE_NAME
-    shutil.copyfile(source, target)
-    size = target.stat().st_size
+def check_png(path):
+    """Confirm the file starts with the PNG magic bytes; return its size."""
+    with open(path, "rb") as handle:
+        head = handle.read(len(PNG_SIGNATURE))
+    if head != PNG_SIGNATURE:
+        raise ValueError(f"{path} is not a PNG file (bad magic bytes)")
+    return os.path.getsize(path)
+
+
+def main():
+    source = locate_source()
+    if not os.path.isfile(source):
+        print(f"error: {source} not found", file=sys.stderr)
+        return 1
+
+    size = check_png(source)
     if size > MAX_BYTES:
-        print(f"entry.png is {size} bytes, over the 1 MiB cap", file=sys.stderr)
+        print(
+            f"error: {SOURCE_NAME} is {size} bytes, over the "
+            f"{MAX_BYTES}-byte limit",
+            file=sys.stderr,
+        )
+        return 1
+
+    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(target_dir, exist_ok=True)
+    target = os.path.join(target_dir, SOURCE_NAME)
+    shutil.copyfile(source, target)
+    copied = os.path.getsize(target)
+    if copied != size:
+        print(
+            f"error: copied {copied} bytes but expected {size}; "
+            "output may be incomplete",
+            file=sys.stderr,
+        )
         return 1
     print(f"wrote {target} ({size} bytes)")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

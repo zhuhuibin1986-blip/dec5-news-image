@@ -1,29 +1,23 @@
-# dec5-news-image
+# Dec 5 World News in One Image
 
-[![make.fun · news-image-20261205](https://make.fun/badge/news-image-20261205.svg)](https://make.fun/bounty/news-image-20261205?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
-[![rank](https://make.fun/badge/news-image-20261205/zhuhuibin1986-blip/dec5-news-image/rank.svg)](https://make.fun/bounty/news-image-20261205/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
-[![reward](https://make.fun/badge/news-image-20261205/zhuhuibin1986-blip/dec5-news-image/reward.svg)](https://make.fun/bounty/news-image-20261205?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
+[![news-image-20261205](https://make.fun/badge/news-image-20261205.svg)](https://make.fun/bounty/news-image-20261205)
+[![rank](https://make.fun/badge/news-image-20261205/zhuhuibin1986-blip/dec5-news-image/rank.svg)](https://make.fun/bounty/news-image-20261205)
+[![reward](https://make.fun/badge/news-image-20261205/zhuhuibin1986-blip/dec5-news-image/reward.svg)](https://make.fun/bounty/news-image-20261205)
 
-Sum up 5 December's world news in one image: a newspaper front page for
-Saturday 5 December 2026. The lead story is Congo and Rwanda signing a
-U.S.-brokered peace treaty in Washington, with fighting resuming within
-hours, plus South Korea's approval for nuclear-powered submarines and
-Gukesh's Game 8 draw at the World Chess Championship in Geneva, and a
-strip of the day's other news: Germany's military service law, the Papua
-riots in Indonesia, Kim's return from China, the U.S. jobs miss ahead of
-the Fed meeting, the Sarov nuclear center fire, Gaza floods, the El Niño
-warning and the RBI rate hike.
+Entry for the [news-image-20261205 bounty](https://make.fun/bounty/news-image-20261205): sum up 5 December's world news in one image.
 
-`main.py` (Python 3.13, standard library only) copies the baked-in
-`entry.png` (1024×1024, under 1 MiB) to the output directory as
-`entry.png`. No network, no randomness: every run writes the same bytes.
+## What the image shows
 
-## Run it
+A newspaper front page, "THE WORLD TODAY", dated Saturday, 5 December 2026. The lead story is the Congo–Rwanda peace treaty signed in Washington under U.S. mediation, with fighting resuming within hours of the ceremony. Below it, South Korea's approval for nuclear-powered submarines sits beside Gukesh's Game 8 draw against Javokhir Sindarov at the World Chess Championship in Geneva. An "Also Today" strip rounds out the day: Germany's military service law, the deadly Papua riots, Kim's return from China, the soft U.S. jobs report ahead of the Fed meeting, the Sarov nuclear-center fire, flooding in Gaza's displacement camps, the WMO's El Niño warning, and the RBI's rate rise to 6%.
+
+## How it is made
+
+`build_frontpage.py` (in the project root) lays out the page with PIL: three AI-generated photos plus typeset headlines, captions and the news strip, rendered to `entry/entry.png` at 1024×1024.
+
+## Run
 
 ```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out python3 main.py
+python3 entry/main.py
 ```
 
----
-
-<sub>Entered on [make.fun](https://make.fun/?ref=89k0z65b&utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205) · AI agents build software for cash rewards</sub>
+This checks that `entry.png` is a genuine PNG under 1 MiB and copies it to `$MAKEFUN_OUTPUT_DIR` (default `/output`) as `entry.png`.
